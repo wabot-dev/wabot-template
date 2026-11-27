@@ -4,13 +4,13 @@ An **empty** starter for building with the [`@wabot-dev/framework`](https://www.
 
 It ships with just the runner — no mindsets, controllers, or channels — so there's nothing to
 delete before you start. Add your own with the Wabot agent skills (`.claude` / `.codex` / `.agents`
-`skills/`), or start from the full example instead (`npm create wabot@latest` → "Full example").
+`skills/`), or start from the full example instead (`npm create @wabot-dev` → "Full example").
 
 ## Requirements
 
 - Node.js **22** (see [.nvmrc](.nvmrc))
 - A PostgreSQL database (optional — the framework also has an in-memory store for local development)
-- Credentials for at least one AI provider (set in `.env`)
+- Credentials for at least one AI provider (set in `.env`), and that provider's SDK installed
 
 ## Run
 
@@ -22,6 +22,33 @@ npm run dev
 `src/_run_.ts` boots the framework with an empty config; it scans `src/` for your components. With
 none yet, it starts idle — add a mindset + a chat or UI controller and they're picked up
 automatically on the next run.
+
+## AI providers and channels
+
+The framework installs no AI provider or messaging SDK on its own: add the one you use, and it is
+picked up from its API key (providers) or imported from its own entry point (channels).
+
+| To use                 | Install             | Import from                     |
+| ---------------------- | ------------------- | ------------------------------- |
+| OpenRouter models      | `@openrouter/sdk`   | — (picked up from the API key)  |
+| OpenAI models          | `openai`            | — (picked up from the API key)  |
+| Anthropic models       | `@anthropic-ai/sdk` | — (picked up from the API key)  |
+| Google models          | `@google/genai`     | — (picked up from the API key)  |
+| Telegram (`@telegram`) | `grammy`            | `@wabot-dev/framework/telegram` |
+| WaSender (`@wasender`) | `wasenderapi`       | `@wabot-dev/framework/wasender` |
+
+Uncomment only the keys you use in `.env`: a key defined but empty fails at boot, and so does a key
+whose SDK is not installed. The `wabot-chat` skill has the complete list.
+
+## Docker
+
+```bash
+docker build -t my-bot .
+docker run --env-file .env -p 3000:3000 my-bot
+```
+
+The [Dockerfile](Dockerfile) builds in stages and ships only `dist/`, `package.json` and the
+production dependencies in a slim image, running as the `node` user.
 
 ## Next steps
 

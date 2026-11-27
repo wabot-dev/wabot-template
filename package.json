@@ -20,13 +20,13 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "@wabot-dev/framework": "^1.0.3"
+    "@wabot-dev/framework": "^2.0.0"
   },
   "devDependencies": {
-    "@swc/core": "^1.15.8",
-    "@types/ws": "^8.18.1",
-    "@yucacodes/ts": "^0.1.0",
+    "@types/node": "^22.14.1",
+    "@yucacodes/ts": "^0.2.0",
+    "esbuild": "^0.25.12",
     "prettier": "^3.5.3",
-    "typescript": "^6.0.3"
+    "typescript": "^7.0.2"
   }
 }
