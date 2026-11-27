@@ -21,7 +21,8 @@ leaves a working, empty app.
 ## Requirements
 
 - Node.js **22** (see [.nvmrc](.nvmrc))
-- An API key for one AI provider — the included bot uses **OpenRouter**
+- An API key for one AI provider — the included bot uses **OpenRouter**, whose SDK
+  (`@openrouter/sdk`) is already a dependency
 - PostgreSQL — **optional**; leave `DATABASE_URL` empty to use the in-memory store
 
 ## Setup
@@ -56,10 +57,30 @@ there instead.
 | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | `DEBUG`                                                                    | Debug namespaces to enable (e.g. `wabot:*:error,wabot:*:warn,wabot:*:info`)            |
 | `DATABASE_URL`                                                             | PostgreSQL connection string. Leave empty for the in-memory store (tables auto-create) |
-| `OPENROUTER_API_KEY` `OPENAI_API_KEY` `ANTHROPIC_API_KEY` `GOOGLE_API_KEY` | Provider keys. Set the one your mindset's `models()` uses                              |
+| `OPENROUTER_API_KEY` `OPENAI_API_KEY` `ANTHROPIC_API_KEY` `GOOGLE_API_KEY` | Provider keys. Set the one your mindset's `models()` uses, and install its SDK         |
 
 > Uncomment **only** the provider keys you actually use. The framework rejects a
 > key that is defined but empty, so an unused `OPENAI_API_KEY=` fails at boot.
+
+### Providers and channels with their own SDK
+
+The framework installs no AI provider or messaging SDK on its own: each one is an
+optional dependency you add when you use it, so unused SDKs stay out of
+`node_modules`, the bundle and the startup time.
+
+| To use                 | Install               | Import from                     |
+| ---------------------- | --------------------- | ------------------------------- |
+| OpenRouter models      | `@openrouter/sdk`     | — (picked up from the API key)  |
+| OpenAI models          | `openai`              | — (picked up from the API key)  |
+| Anthropic models       | `@anthropic-ai/sdk`   | — (picked up from the API key)  |
+| Google models          | `@google/genai`       | — (picked up from the API key)  |
+| Telegram (`@telegram`) | `grammy`              | `@wabot-dev/framework/telegram` |
+| WaSender (`@wasender`) | `wasenderapi`         | `@wabot-dev/framework/wasender` |
+| Slack (`@slack`)       | `@slack/bolt`         | `@wabot-dev/framework/slack`    |
+| HubSpot (`@hubspot`)   | `@hubspot/api-client` | `@wabot-dev/framework/hubspot`  |
+
+A key set without its SDK installed stops the app at boot with an error that names
+the package to install. The `wabot-chat` skill has the complete list.
 
 ## Scripts
 
@@ -128,9 +149,10 @@ against whichever adapter is active — in-memory or PostgreSQL. There is no SQL
 this project.
 
 **[`NovaChatController`](src/nova/NovaChatController.ts)** — _how people reach it_.
-`@cmd()` is the local terminal channel. Adding `@telegram()`, `@wasender()` or
-`@socket({ namespace })` handlers alongside it serves the same bot elsewhere —
-that's the only part that pulls in an outside service.
+`@cmd()` is the local terminal channel. Adding `@socket({ namespace })`, `@telegram()`
+or `@wasender()` handlers alongside it serves the same bot elsewhere — that's the
+only part that pulls in an outside service (and, for Telegram or WaSender, its SDK:
+see [Providers and channels with their own SDK](#providers-and-channels-with-their-own-sdk)).
 
 **[`Nova.unit.test.ts`](src/nova/Nova.unit.test.ts)** — `npm run test:unit` runs
 the real tools and validation against a scripted mock model, so it needs no API key
@@ -227,11 +249,18 @@ docker build -t my-bot .
 docker run --env-file .env -p 3000:3000 my-bot
 ```
 
+The [Dockerfile](Dockerfile) builds in stages: it bundles the app with every
+dependency, installs the production dependencies apart, and copies only
+`dist/`, `package.json` and those into a slim runtime image — no sources, no
+TypeScript, no esbuild. The bundle already contains the framework; `pg` is the
+only package it loads from `node_modules`. The container runs as the `node`
+user, with `.wabot/` writable for the in-memory store.
+
 ## Learn more
 
-- Documentation — https://docs.wabot.dev
-- The agent skills in `.claude/skills/` (or `.agents/skills/`) are the most precise
-  reference for each subsystem's API.
+The agent skills in `.claude/skills/` (or `.codex/skills/`, `.agents/skills/`)
+are the framework's documentation: one per subsystem, versioned with the
+framework. Start with `wabot-framework`.
 
 ## License
 
